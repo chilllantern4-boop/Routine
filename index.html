@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Morning Routine — Pro Look ✨</title>
+<style>
+  :root{
+    --bg1: #0b1020;
+    --bg2: #08101a;
+    --card: rgba(255,255,255,0.06);
+    --glass: rgba(255,255,255,0.04);
+    --accent1: #00ff9f;
+    --accent2: #00c2ff;
+    --muted: rgba(255,255,255,0.6);
+    --danger: #ff6b6b;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    min-height:100%;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(0,200,255,0.04), transparent),
+                linear-gradient(120deg,var(--bg1),var(--bg2));
+    color:#fff;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+  }
+
+  /* Header */
+  header{
+    max-width:920px;
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    justify-content:space-between;
+  }
+  .title {
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo {
+    width:56px;
+    height:56px;
+    border-radius:12px;
+    background: linear-gradient(135deg,var(--accent1),var(--accent2));
+    display:grid;
+    place-items:center;
+    box-shadow: 0 6px 30px rgba(0,200,255,0.08), inset 0 -8px 24px rgba(0,0,0,0.25);
+    transform:rotate(-10deg);
+  }
+  .logo svg{width:36px;height:36px;filter:drop-shadow(0 6px 18px rgba(0,200,255,0.12))}
+  h1{font-size:20px;margin:0;letter-spacing:0.2px}
+  .sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+  /* layout */
+  .wrap{
+    width:100%;
+    max-width:920px;
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:18px;
+  }
+
+  /* main card */
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius: var(--radius);
+    padding:14px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  /* task list */
+  #taskList{display:flex;flex-direction:column;gap:10px;max-height:66vh;overflow:auto;padding-right:6px}
+  .task {
+    display:flex;
+    gap:10px;
+    align-items:center;
+    padding:12px;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.02);
+    transition: transform .14s ease, box-shadow .14s ease, opacity .14s ease;
+  }
+  .task:hover{transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.6)}
+  .task.done{opacity:0.55; text-decoration:line-through}
+
+  .task input[type="checkbox"]{
+    width:20px;height:20px;
+    accent-color: var(--accent1);
+    transform:scale(1.25);
+    cursor:pointer;
+  }
+  .task label{flex:1;font-size:15px}
+
+  .controls{
+    display:flex;gap:8px;align-items:center;
+  }
+  .btn{
+    background:linear-gradient(180deg,var(--accent1),var(--accent2));
+    color:#002;
+    border:none;padding:8px 12px;border-radius:10px;font-weight:600;cursor:pointer;
+    box-shadow:0 8px 22px rgba(0,200,255,0.09);
+  }
+  .btn.ghost{
+    background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);
+    padding:8px 10px;font-weight:600;border-radius:10px;
+  }
+  .btn.danger{background:linear-gradient(180deg,var(--danger),#ff4b4b);color:#fff}
+
+  /* add area */
+  .addRow{display:flex;gap:10px;margin-top:8px}
+  .addRow input{
+    flex:1;padding:12px;border-radius:12px;border:none;background:rgba(255,255,255,0.02);color:inherit;
+    outline: none;font-size:15px;
+  }
+  .hint{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+
+  /* side panel */
+  .side{
+    display:flex;flex-direction:column;gap:12px;
+    align-items:stretch;
+    position:sticky; top:18px;
+  }
+  .progressCard{padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.02)}
+  .progressLabel{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;margin-bottom:8px}
+  .progressWrap{height:18px;background:#0e1116;border-radius:999px;overflow:hidden}
+  .progressBar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent1),var(--accent2));box-shadow:0 6px 20px rgba(0,200,255,0.12);transition:width .4s ease}
+  .statRow{display:flex;gap:12px;justify-content:space-between;margin-top:12px;color:var(--muted);font-size:13px}
+  .stat{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;text-align:center;flex:1}
+
+  /* confetti */
+  .confetti {
+    pointer-events:none;
+    position:fixed;
+    left:0;right:0;top:0;bottom:0;
+    z-index:1200;
+    overflow:visible;
+  }
+  .confetti span{
+    position:absolute; width:10px;height:14px;border-radius:2px;opacity:0.95; transform:translateY(-10px) rotate(0);
+    animation: fall 1200ms linear forwards;
+  }
+  @keyframes fall{
+    to { transform: translateY(120vh) rotate(720deg); opacity: 1; }
+  }
+
+  /* responsive */
+  @media (max-width:820px){
+    .wrap{grid-template-columns:1fr; padding-bottom:24px}
+    header{flex-direction:column;align-items:flex-start;gap:8px}
+    .logo{width:48px;height:48px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">
+    <div class="logo" aria-hidden="true">
+      <!-- Dumbbell SVG -->
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="1" y="9" width="4" height="6" rx="1.2" fill="#001"/>
+        <rect x="19" y="9" width="4" height="6" rx="1.2" fill="#001"/>
+        <rect x="6.5" y="10.5" width="11" height="3" rx="1.5" fill="#001"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Morning Routine — Luxe</h1>
+      <div class="sub">gym-themed • auto save • daily reset</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn ghost" id="clearAll" title="Clear all tasks">Clear all</button>
+    <button class="btn" id="importExample" title="Add example tasks">Quick start</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <main class="card">
+    <div id="taskList" aria-live="polite"></div>
+
+    <div class="addRow" style="margin-top:10px">
+      <input id="newTask" placeholder="Add a new task — e.g. 15m workout, 5m stretch" aria-label="New task">
+      <button class="btn" id="addBtn">Add</button>
+    </div>
+    <div class="hint">Tap a checkbox to mark done. Tasks save automatically and reset each day.</div>
+  </main>
+
+  <aside class="side">
+    <div class="progressCard card">
+      <div class="progressLabel">
+        <div style="font-weight:700">Progress</div>
+        <div id="percentText" style="font-weight:700">0%</div>
+      </div>
+      <div class="progressWrap">
+        <div class="progressBar" id="progressBar"></div>
+      </div>
+
+      <div class="statRow" style="margin-top:12px">
+        <div class="stat">
+          <div style="font-size:13px;color:var(--muted)">Tasks</div>
+          <div id="statTotal" style="font-weight:700">0</div>
+        </div>
+        <div class="stat">
+          <div style="font-size:13px;color:var(--muted)">Done</div>
+          <div id="statDone" style="font-weight:700">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center;font-size:13px;color:var(--muted)">
+      <div style="font-weight:700;margin-bottom:8px">Daily tip</div>
+      <div id="dailyTip">Drink a glass of water right after you wake up.</div>
+    </div>
+  </aside>
+</div>
+
+<!-- confetti container -->
+<div class="confetti" id="confetti"></div>
+
+<script>
+/* ---------- data & storage ---------- */
+const key = "routineData_v2";
+const today = new Date().toDateString();
+
+let data = JSON.parse(localStorage.getItem(key)) || { date: today, tasks: [] };
+
+// auto reset for new day
+if (data.date !== today) {
+  data.date = today;
+  data.tasks = data.tasks.map(t => ({...t, done:false}));
+  save();
+}
+
+/* ---------- helpers ---------- */
+function save(){
+  localStorage.setItem(key, JSON.stringify(data));
+}
+function uid(){ return Date.now() + Math.floor(Math.random()*999); }
+
+/* ---------- render ---------- */
+const taskListEl = document.getElementById("taskList");
+function render(){
+  taskListEl.innerHTML = "";
+  data.tasks.forEach((t, i) => {
+    const item = document.createElement("div");
+    item.className = "task" + (t.done ? " done" : "");
+    item.innerHTML = `
+      <input type="checkbox" ${t.done ? "checked" : ""} data-i="${i}" aria-label="toggle">
+      <label contenteditable="false" data-i="${i}">${escapeHtml(t.text)}</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn ghost" data-edit="${i}" title="Edit">✎</button>
+        <button class="btn danger" data-del="${i}" title="Remove">🗑</button>
+      </div>
+    `;
+    taskListEl.appendChild(item);
+  });
+  attachListeners();
+  updateStats();
+  save();
+}
+
+/* prevent simple XSS when using contenteditable later */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])); }
+
+/* ---------- events ---------- */
+function attachListeners(){
+  // checkbox toggle
+  taskListEl.querySelectorAll('input[type="checkbox"]').forEach(cb=>{
+    cb.onchange = ()=> {
+      const i = Number(cb.dataset.i);
+      data.tasks[i].done = cb.checked;
+      render();
+      if (allDone()) celebrate();
+    };
+  });
+
+  // delete buttons
+  taskListEl.querySelectorAll('[data-del]').forEach(b=>{
+    b.onclick = ()=> {
+      const i = Number(b.getAttribute('data-del'));
+      data.tasks.splice(i,1);
+      render();
+    };
+  });
+
+  // edit buttons -> toggle inline editing
+  taskListEl.querySelectorAll('[data-edit]').forEach(b=>{
+    b.onclick = ()=>{
+      const i = Number(b.getAttribute('data-edit'));
+      const label = taskListEl.querySelector(`label[data-i="${i}"]`);
+      label.contentEditable = "true";
+      label.focus();
+      selectText(label);
+      // save on blur or Enter
+      const saveLabel = ()=>{
+        label.contentEditable = "false";
+        const txt = label.textContent.trim();
+        if (txt === "") {
+          data.tasks.splice(i,1);
+        } else {
+          data.tasks[i].text = txt;
+        }
+        render();
+      };
+      label.onblur = saveLabel;
+      label.onkeydown = (e)=> {
+        if (e.key === "Enter") { e.preventDefault(); label.blur(); }
+      };
+    };
+  });
+}
+
+/* tiny utility to select text for editing */
+function selectText(el){
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+/* ---------- controls ---------- */
+document.getElementById("addBtn").onclick = addFromInput;
+document.getElementById("newTask").onkeydown = (e)=>{ if(e.key==="Enter") addFromInput(); };
+
+function addFromInput(){
+  const v = document.getElementById("newTask").value.trim();
+  if (!v) return;
+  data.tasks.push({ id: uid(), text: v, done:false });
+  document.getElementById("newTask").value = "";
+  render();
+}
+
+/* quick start example */
+document.getElementById("importExample").onclick = ()=>{
+  const example = [
+    "Glass of water",
+    "15 min workout",
+    "5 min stretch",
+    "Shower & get dressed",
+    "Healthy breakfast"
+  ];
+  example.forEach(t => data.tasks.push({ id: uid(), text: t, done:false }));
+  render();
+};
+
+/* clear all */
+document.getElementById("clearAll").onclick = ()=>{
+  if (!confirm("Remove all tasks?")) return;
+  data.tasks = [];
+  render();
+};
+
+/* ---------- stats & progress ---------- */
+function updateStats(){
+  const total = data.tasks.length;
+  const done = data.tasks.filter(t=>t.done).length;
+  const percent = total === 0 ? 0 : Math.round((done/total)*100);
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statDone").textContent = done;
+  document.getElementById("percentText").textContent = percent + "%";
+  document.getElementById("progressBar").style.width = percent + "%";
+}
+
+function allDone(){
+  return data.tasks.length > 0 && data.tasks.every(t=>t.done);
+}
+
+/* ---------- confetti celebrate ---------- */
+function celebrate(){
+  // only once per completion moment
+  if (sessionStorage.getItem("celebratedToday") === today) return;
+  sessionStorage.setItem("celebratedToday", today);
+
+  const container = document.getElementById("confetti");
+  const colors = ["#00ff9f","#00c2ff","#ffd166","#ff6b6b","#c084fc"];
+  const count = 30;
+  for (let i=0;i<count;i++){
+    const el = document.createElement("span");
+    el.style.left = Math.random()*100 + "vw";
+    el.style.top = (-20 - Math.random()*20) + "vh";
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.transform = `rotate(${Math.random()*360}deg)`;
+    el.style.animationDuration = 900 + Math.random()*800 + "ms";
+    container.appendChild(el);
+    // remove after animation
+    setTimeout(()=> el.remove(), 2200);
+  }
+}
+
+/* ---------- daily tips (small variety) ---------- */
+const tips = [
+  "Drink a glass of water after you wake up.",
+  "Do a 2-minute stretch to wake your body.",
+  "Start with the hardest task first.",
+  "Breathe deeply for 60 seconds to focus.",
+  "Pack something for later — saves time."
+];
+function pickTip(){ document.getElementById("dailyTip").textContent = tips[Math.floor(Math.random()*tips.length)]; }
+pickTip();
+
+/* ---------- init ---------- */
+render();
+</script>
+</body>
+          </html>
